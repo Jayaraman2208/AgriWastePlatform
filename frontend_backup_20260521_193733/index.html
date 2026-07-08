@@ -1,0 +1,581 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriWaste - Complete Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7e9 0%, #e8f0e3 100%);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #2d5a3f 0%, #1e3a2f 100%);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo i { font-size: 2rem; color: #ffd966; }
+        .logo h1 { color: white; font-size: 1.5rem; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .stat-number { font-size: 2rem; font-weight: 700; color: #2d5a3f; }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 1.5rem; }
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #4a7c59 0%, #2d5a3f 100%);
+            padding: 1rem;
+            color: white;
+        }
+        .card-body { padding: 1.5rem; }
+        .price { font-size: 2rem; font-weight: 700; color: #2d5a3f; }
+        .contact-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .contact-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-call { background: #27ae60; color: white; }
+        .btn-whatsapp { background: #25D366; color: white; }
+        .btn-sms { background: #3498db; color: white; }
+        .btn-copy { background: #95a5a6; color: white; }
+        .deal-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ffd966 0%, #ffcd38 100%);
+            color: #2d5a3f;
+            border: none;
+            padding: 12px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .rating-stars { color: #ffc107; font-size: 1.2rem; cursor: pointer; }
+        .map { height: 300px; border-radius: 15px; margin-top: 1rem; }
+        .toast-message {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .cards-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">
+            <i class="fas fa-leaf"></i>
+            <h1>AgriWaste <span style="color:#ffd966;">Premium</span></h1>
+        </div>
+        <div id="navButtons"></div>
+    </div>
+</nav>
+
+<div class="container" id="app"></div>
+<div id="toastMessage" class="toast-message"></div>
+
+<script>
+    let currentUser = null;
+    let socket = null;
+    
+    function showToast(msg, type) {
+        const toast = document.getElementById('toastMessage');
+        toast.textContent = msg;
+        toast.style.background = type === 'success' ? '#27ae60' : '#e74c3c';
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 4000);
+    }
+    
+    // Initialize socket connection
+    if (localStorage.getItem('token')) {
+        socket = io();
+        const user = JSON.parse(localStorage.getItem('user'));
+        socket.emit('join', user.id);
+        socket.on('notification', (data) => {
+            showToast(data.message, 'info');
+            loadNotifications();
+        });
+    }
+    
+    async function loadNotifications() {
+        if (!currentUser) return;
+        const res = await fetch(`/api/notifications/${currentUser.id}`);
+        const notifications = await res.json();
+        if (notifications.length > 0) {
+            showToast(`You have ${notifications.length} new notifications!`, 'info');
+        }
+    }
+    
+    async function exportExcel() {
+        window.open(`/api/export-excel/${currentUser.id}`, '_blank');
+    }
+    
+    async function exportPDF() {
+        window.open(`/api/export-pdf/${currentUser.id}`, '_blank');
+    }
+    
+    async function submitRating(transactionId, revieweeId, rating) {
+        const review = prompt('Write a review (optional):');
+        const res = await fetch('/api/ratings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                transaction_id: transactionId,
+                reviewer_id: currentUser.id,
+                reviewee_id: revieweeId,
+                rating: rating,
+                review: review || ''
+            })
+        });
+        const result = await res.json();
+        if (result.success) showToast('Rating submitted!', 'success');
+    }
+    
+    function initMap(lat, lng, title) {
+        if (!lat || !lng) return '';
+        return `<div id="map_${Date.now()}" class="map"></div>
+                <script>
+                    setTimeout(() => {
+                        const map = L.map('map_${Date.now()}').setView([${lat}, ${lng}], 13);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+                        L.marker([${lat}, ${lng}]).addTo(map).bindPopup('${title}');
+                    }, 100);
+                <\/script>`;
+    }
+    
+    async function sendWhatsApp(phone, name, wasteType) {
+        const message = `Hello ${name}! I'm interested in your ${wasteType} from AgriWaste Platform.`;
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+    }
+    
+    async function sendSMS(phone, name) {
+        window.location.href = `sms:${phone}?body=Hello ${name}, I'm interested in your listing on AgriWaste Platform.`;
+    }
+    
+    async function copyPhone(phone) {
+        navigator.clipboard.writeText(phone);
+        showToast('Phone number copied!', 'success');
+    }
+    
+    function getContactButtons(name, phone, wasteType) {
+        if (!phone) return '<div>No contact info</div>';
+        return `
+            <div class="contact-buttons">
+                <button class="contact-btn btn-call" onclick="window.location.href='tel:${phone}'"><i class="fas fa-phone"></i> Call</button>
+                <button class="contact-btn btn-whatsapp" onclick="sendWhatsApp('${phone}', '${name}', '${wasteType}')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                <button class="contact-btn btn-sms" onclick="sendSMS('${phone}', '${name}')"><i class="fas fa-envelope"></i> SMS</button>
+                <button class="contact-btn btn-copy" onclick="copyPhone('${phone}')"><i class="fas fa-copy"></i> Copy</button>
+            </div>
+        `;
+    }
+    
+    async function uploadImages(listingId, files) {
+        const formData = new FormData();
+        formData.append('listing_id', listingId);
+        for (let file of files) formData.append('images', file);
+        
+        const res = await fetch('/api/upload-images', {
+            method: 'POST',
+            body: formData
+        });
+        return await res.json();
+    }
+    
+    // More functions for listing, requests, etc. (same as before but enhanced)
+    async function loadListings() {
+        const res = await fetch('/api/listings');
+        const listings = await res.json();
+        const container = document.getElementById('listingsContainer');
+        if (container) {
+            container.innerHTML = listings.map(l => `
+                <div class="card">
+                    <div class="card-header"><h3>🌾 ${l.waste_type}</h3></div>
+                    <div class="card-body">
+                        <div class="price">₹${l.price}<small>/${l.unit}</small></div>
+                        <div>📦 ${l.quantity} ${l.unit}</div>
+                        <div>📍 ${l.location || 'Location not specified'}</div>
+                        <div>👤 ${l.seller_name}</div>
+                        ${getContactButtons(l.seller_name, l.seller_phone, l.waste_type)}
+                        ${currentUser && currentUser.type === 'buyer' ? `<button class="deal-btn" onclick="closeDeal(${l.id}, ${l.user_id}, ${l.price})"><i class="fas fa-handshake"></i> Close Deal - Earn 10%</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+    
+    // Initialize
+    window.onload = () => {
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        if (token && user) {
+            currentUser = JSON.parse(user);
+            showDashboard();
+        } else {
+            showPublic();
+        }
+    };
+    
+    function showPublic() {
+        document.getElementById('app').innerHTML = `
+            <div class="stats-grid">
+                <div class="stat-card"><i class="fas fa-tractor" style="font-size:2rem;"></i><div class="stat-number">For Farmers</div><div>Sell your agri-waste</div></div>
+                <div class="stat-card"><i class="fas fa-industry" style="font-size:2rem;"></i><div class="stat-number">For Industries</div><div>Buy raw materials</div></div>
+            </div>
+            <div class="cards-grid" id="listingsContainer"></div>
+            <div style="text-align:center; margin-top:2rem;">
+                <button class="contact-btn btn-call" onclick="showLogin()" style="width:200px;">Login</button>
+                <button class="contact-btn btn-whatsapp" onclick="showRegister()" style="width:200px;">Register</button>
+            </div>
+        `;
+        loadListings();
+    }
+    
+    function showLogin() {
+        document.getElementById('app').innerHTML = `
+            <div class="card" style="max-width:500px; margin:0 auto;">
+                <div class="card-header"><h3>Login</h3></div>
+                <div class="card-body">
+                    <input type="email" id="loginEmail" placeholder="Email" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="password" id="loginPassword" placeholder="Password" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <button class="deal-btn" onclick="login()">Login</button>
+                    <button class="contact-btn btn-copy" onclick="showPublic()">Back</button>
+                </div>
+            </div>
+        `;
+    }
+    
+    function showRegister() {
+        document.getElementById('app').innerHTML = `
+            <div class="card" style="max-width:500px; margin:0 auto;">
+                <div class="card-header"><h3>Register</h3></div>
+                <div class="card-body">
+                    <input type="text" id="regName" placeholder="Full Name" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="email" id="regEmail" placeholder="Email" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="password" id="regPassword" placeholder="Password" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="text" id="regPhone" placeholder="Phone" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <select id="regType" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                        <option value="farmer">Farmer</option>
+                        <option value="buyer">Buyer</option>
+                    </select>
+                    <button class="deal-btn" onclick="register()">Register</button>
+                    <button class="contact-btn btn-copy" onclick="showPublic()">Back</button>
+                </div>
+            </div>
+        `;
+    }
+    
+    async function register() {
+        const data = {
+            name: document.getElementById('regName').value,
+            email: document.getElementById('regEmail').value,
+            password: document.getElementById('regPassword').value,
+            phone: document.getElementById('regPhone').value,
+            user_type: document.getElementById('regType').value
+        };
+        const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (result.success) {
+            showToast('Registration successful! Please check your email for verification.', 'success');
+            showLogin();
+        } else {
+            showToast(result.error, 'error');
+        }
+    }
+    
+    async function login() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const result = await res.json();
+        if (result.success) {
+            currentUser = result.user;
+            localStorage.setItem('token', result.token);
+            localStorage.setItem('user', JSON.stringify(currentUser));
+            showToast(`Welcome ${currentUser.name}!`, 'success');
+            showDashboard();
+        } else {
+            showToast('Invalid credentials', 'error');
+        }
+    }
+    
+    function showDashboard() {
+        document.getElementById('app').innerHTML = `
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-number" id="statListings">0</div><div>My Listings</div></div>
+                <div class="stat-card"><div class="stat-number" id="statRequests">0</div><div>My Requests</div></div>
+                <div class="stat-card"><div class="stat-number" id="statTransactions">0</div><div>Deals</div></div>
+                <div class="stat-card"><div class="stat-number" id="statCommission">₹0</div><div>Commission</div></div>
+            </div>
+            
+            <div class="contact-buttons" style="margin-bottom:1rem;">
+                <button class="contact-btn btn-call" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Export Excel</button>
+                <button class="contact-btn btn-sms" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+            </div>
+            
+            <div class="tabs" style="display:flex; gap:1rem; margin-bottom:1rem;">
+                <button class="deal-btn" onclick="loadListings()" style="width:auto;">Marketplace</button>
+                ${currentUser.type === 'farmer' ? '<button class="deal-btn" onclick="showSellForm()" style="width:auto;">Sell Waste</button>' : ''}
+                ${currentUser.type === 'buyer' ? '<button class="deal-btn" onclick="showBuyForm()" style="width:auto;">Request Waste</button>' : ''}
+                <button class="deal-btn" onclick="showTransactions()" style="width:auto;">My Deals</button>
+            </div>
+            
+            <div id="dynamicContent"></div>
+        `;
+        
+        loadDashboardStats();
+        loadListings();
+    }
+    
+    async function loadDashboardStats() {
+        if (!currentUser) return;
+        const res = await fetch(`/api/dashboard/stats/${currentUser.id}`);
+        const stats = await res.json();
+        document.getElementById('statListings').textContent = stats.total_listings || 0;
+        document.getElementById('statRequests').textContent = stats.total_requests || 0;
+        document.getElementById('statTransactions').textContent = stats.total_transactions || 0;
+        document.getElementById('statCommission').textContent = `₹${stats.total_commission || 0}`;
+    }
+    
+    function showSellForm() {
+        document.getElementById('dynamicContent').innerHTML = `
+            <div class="card">
+                <div class="card-header"><h3>List Your Waste</h3></div>
+                <div class="card-body">
+                    <input type="text" id="wasteType" placeholder="Waste Type" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="number" id="quantity" placeholder="Quantity" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="text" id="unit" placeholder="Unit" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="number" id="price" placeholder="Price per unit" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="text" id="location" placeholder="Location" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <textarea id="description" placeholder="Description" class="form-control" style="width:100%; padding:10px; margin:10px 0;"></textarea>
+                    <input type="file" id="images" multiple accept="image/*" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <button class="deal-btn" onclick="createListingWithImages()">List for Sale</button>
+                </div>
+            </div>
+        `;
+    }
+    
+    async function createListingWithImages() {
+        const data = {
+            user_id: currentUser.id,
+            waste_type: document.getElementById('wasteType').value,
+            quantity: document.getElementById('quantity').value,
+            unit: document.getElementById('unit').value,
+            price: document.getElementById('price').value,
+            location: document.getElementById('location').value,
+            description: document.getElementById('description').value
+        };
+        
+        const res = await fetch('/api/listings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        
+        if (result.success) {
+            const files = document.getElementById('images').files;
+            if (files.length > 0) {
+                await uploadImages(result.listingId, files);
+            }
+            showToast('Listing created!', 'success');
+            loadListings();
+            loadDashboardStats();
+        }
+    }
+    
+    async function closeDeal(listingId, sellerId, pricePerUnit) {
+        const quantity = prompt('Enter quantity:');
+        if (!quantity) return;
+        const totalPrice = quantity * pricePerUnit;
+        const commission = totalPrice * 0.10;
+        
+        if (confirm(`Deal: ₹${totalPrice} | Commission: ₹${commission}\nConfirm?`)) {
+            const res = await fetch('/api/transactions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    listing_id: listingId,
+                    buyer_id: currentUser.id,
+                    seller_id: sellerId,
+                    quantity: quantity,
+                    total_price: totalPrice
+                })
+            });
+            const result = await res.json();
+            if (result.success) {
+                showToast(`Deal closed! You earned ₹${result.commission}`, 'success');
+                loadListings();
+                loadDashboardStats();
+                
+                // Ask for rating
+                const rating = prompt('Rate this seller (1-5 stars):', '5');
+                if (rating) {
+                    await submitRating(result.transactionId, sellerId, parseInt(rating));
+                }
+            }
+        }
+    }
+    
+    function showTransactions() {
+        document.getElementById('dynamicContent').innerHTML = '<div id="transactionsList">Loading...</div>';
+        loadTransactions();
+    }
+    
+    async function loadTransactions() {
+        const res = await fetch(`/api/transactions/${currentUser.id}`);
+        const transactions = await res.json();
+        document.getElementById('transactionsList').innerHTML = transactions.map(t => `
+            <div class="card">
+                <div class="card-header"><h3>${t.waste_type}</h3></div>
+                <div class="card-body">
+                    <div>Quantity: ${t.quantity} ${t.unit}</div>
+                    <div>Total: ₹${t.total_price}</div>
+                    <div class="price">Commission: ₹${t.commission}</div>
+                    <div>Date: ${new Date(t.created_at).toLocaleString()}</div>
+                    <div class="rating-stars" id="rating_${t.id}">
+                        ${[1,2,3,4,5].map(s => `<i class="fas fa-star" onclick="submitRating(${t.id}, ${currentUser.type === 'buyer' ? t.seller_id : t.buyer_id}, ${s})"></i>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function showBuyForm() {
+        document.getElementById('dynamicContent').innerHTML = `
+            <div class="card">
+                <div class="card-header"><h3>Post Requirement</h3></div>
+                <div class="card-body">
+                    <input type="text" id="reqWasteType" placeholder="Waste Type" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="number" id="reqQuantity" placeholder="Quantity Needed" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="text" id="reqUnit" placeholder="Unit" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="number" id="reqBudget" placeholder="Budget per unit" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <input type="text" id="reqLocation" placeholder="Location" class="form-control" style="width:100%; padding:10px; margin:10px 0;">
+                    <textarea id="reqDescription" placeholder="Requirements" class="form-control" style="width:100%; padding:10px; margin:10px 0;"></textarea>
+                    <button class="deal-btn" onclick="createRequest()">Post Request</button>
+                </div>
+            </div>
+        `;
+    }
+    
+    async function createRequest() {
+        const data = {
+            user_id: currentUser.id,
+            waste_type: document.getElementById('reqWasteType').value,
+            quantity_needed: document.getElementById('reqQuantity').value,
+            unit: document.getElementById('reqUnit').value,
+            budget: document.getElementById('reqBudget').value,
+            location: document.getElementById('reqLocation').value,
+            description: document.getElementById('reqDescription').value
+        };
+        const res = await fetch('/api/buyer-requests', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (result.success) {
+            showToast('Request posted!', 'success');
+            loadListings();
+        }
+    }
+    
+    // Make functions global
+    window.showLogin = showLogin;
+    window.showRegister = showRegister;
+    window.login = login;
+    window.register = register;
+    window.logout = () => {
+        localStorage.clear();
+        location.reload();
+    };
+    window.showSellForm = showSellForm;
+    window.showBuyForm = showBuyForm;
+    window.createListingWithImages = createListingWithImages;
+    window.closeDeal = closeDeal;
+    window.showTransactions = showTransactions;
+    window.createRequest = createRequest;
+    window.submitRating = submitRating;
+    window.exportExcel = exportExcel;
+    window.exportPDF = exportPDF;
+    window.sendWhatsApp = sendWhatsApp;
+    window.sendSMS = sendSMS;
+    window.copyPhone = copyPhone;
+    window.loadListings = loadListings;
+    
+    document.getElementById('navButtons').innerHTML = currentUser ? 
+        `<div style="display:flex; gap:10px; align-items:center;">
+            <span style="color:white;">Welcome, ${currentUser.name}</span>
+            <button class="contact-btn btn-copy" onclick="logout()">Logout</button>
+        </div>` :
+        `<div>
+            <button class="contact-btn btn-call" onclick="showLogin()">Login</button>
+            <button class="contact-btn btn-whatsapp" onclick="showRegister()">Register</button>
+        </div>`;
+</script>
+</body>
+</html>

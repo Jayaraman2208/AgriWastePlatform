@@ -1,0 +1,459 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Waste Platform - Earn 10% Commission</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 1200px; margin: auto; padding: 20px; }
+        .header { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c5f2d; }
+        .commission-badge { background: #ff9800; color: white; padding: 5px 15px; border-radius: 20px; font-size: 14px; display: inline-block; margin-left: 10px; }
+        .nav { float: right; margin-top: -40px; }
+        .nav button { margin-left: 10px; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        .btn-login { background: #4CAF50; color: white; }
+        .btn-register { background: #2196F3; color: white; }
+        .btn-logout { background: #f44336; color: white; }
+        .card { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        input, select, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { opacity: 0.8; }
+        .listing, .request { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .price { color: #4CAF50; font-size: 20px; font-weight: bold; }
+        .commission-info { background: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 15px 0; border-radius: 5px; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; text-align: center; }
+        .stat-number { font-size: 30px; font-weight: bold; }
+        .deal-btn { background: #ff9800; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; width: 100%; }
+        .deal-btn:hover { background: #e68900; }
+        .message { padding: 10px; margin: 10px 0; border-radius: 5px; display: none; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .transaction { border-bottom: 1px solid #eee; padding: 10px; }
+        .commission-amount { color: #ff9800; font-weight: bold; font-size: 18px; }
+        .tab { overflow: hidden; border-bottom: 1px solid #ddd; margin-bottom: 20px; }
+        .tab button { background-color: inherit; float: left; border: none; outline: none; cursor: pointer; padding: 14px 16px; transition: 0.3s; color: #333; }
+        .tab button:hover { background-color: #ddd; }
+        .tab button.active { background-color: #4CAF50; color: white; }
+        .tabcontent { display: none; padding: 6px 12px; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 Agri-Waste to Wealth Platform <span class="commission-badge">💰 Earn 10% Commission on Every Deal</span></h1>
+            <div class="nav" id="navButtons">
+                <button class="btn-login" onclick="showLogin()">Login</button>
+                <button class="btn-register" onclick="showRegister()">Register</button>
+            </div>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <div id="publicView">
+            <div class="commission-info">
+                <strong>💰 HOW YOU MAKE MONEY:</strong><br>
+                • Platform earns <strong>10% commission</strong> on every successful transaction<br>
+                • Example: A farmer sells ₹10,000 worth of waste → You earn ₹1,000<br>
+                • 10 such deals per day = ₹10,000 daily income!<br>
+                • Click "Close Deal" button to record transaction and earn commission
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h2>📦 Available Waste Listings</h2>
+                    <div id="listingsList">Loading...</div>
+                </div>
+                <div class="card">
+                    <h2>🛒 Buyer Requests</h2>
+                    <div id="requestsList">Loading...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="loginView" style="display:none;">
+            <div class="card">
+                <h2>Login to Your Account</h2>
+                <input type="email" id="loginEmail" placeholder="Email">
+                <input type="password" id="loginPassword" placeholder="Password">
+                <button onclick="login()">Login</button>
+                <button onclick="showPublic()">Cancel</button>
+            </div>
+        </div>
+        
+        <div id="registerView" style="display:none;">
+            <div class="card">
+                <h2>Create New Account</h2>
+                <input type="text" id="regName" placeholder="Full Name">
+                <input type="email" id="regEmail" placeholder="Email">
+                <input type="password" id="regPassword" placeholder="Password (min 6 characters)">
+                <input type="text" id="regPhone" placeholder="Phone Number">
+                <select id="regType">
+                    <option value="farmer">Farmer (I want to sell agri-waste)</option>
+                    <option value="buyer">Buyer/Industry (I need agri-waste)</option>
+                </select>
+                <button onclick="register()">Register</button>
+                <button onclick="showPublic()">Cancel</button>
+            </div>
+        </div>
+        
+        <div id="dashboardView" style="display:none;">
+            <div class="stats">
+                <div class="stat-card"><div class="stat-number" id="statListings">0</div><div>My Listings</div></div>
+                <div class="stat-card"><div class="stat-number" id="statRequests">0</div><div>My Requests</div></div>
+                <div class="stat-card"><div class="stat-number" id="statTransactions">0</div><div>Total Deals</div></div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);">
+                    <div class="stat-number" id="statCommission">₹0</div>
+                    <div>💰 Commission Earned</div>
+                </div>
+            </div>
+            
+            <div class="tab">
+                <button class="tablinks active" onclick="openTab(event, 'Sell')">📦 Sell Waste</button>
+                <button class="tablinks" onclick="openTab(event, 'Buy')">🛒 Request Waste</button>
+                <button class="tablinks" onclick="openTab(event, 'Transactions')">💰 Commission History</button>
+            </div>
+            
+            <div id="Sell" class="tabcontent" style="display:block;">
+                <div class="card">
+                    <h3>List Your Agri-Waste for Sale</h3>
+                    <input type="text" id="wasteType" placeholder="Waste Type (Rice Husk, Coconut Shell, Stubble)">
+                    <input type="number" id="quantity" placeholder="Quantity">
+                    <input type="text" id="unit" placeholder="Unit (kg, tons, pieces)">
+                    <input type="number" id="price" placeholder="Price per unit (₹)">
+                    <input type="text" id="location" placeholder="Your Location">
+                    <textarea id="description" rows="3" placeholder="Description (optional)"></textarea>
+                    <button onclick="createListing()">List Waste for Sale</button>
+                </div>
+            </div>
+            
+            <div id="Buy" class="tabcontent">
+                <div class="card">
+                    <h3>Post Your Waste Requirement</h3>
+                    <input type="text" id="reqWasteType" placeholder="Waste Type Needed">
+                    <input type="number" id="reqQuantity" placeholder="Quantity Needed">
+                    <input type="text" id="reqUnit" placeholder="Unit (kg, tons)">
+                    <input type="number" id="reqBudget" placeholder="Budget (₹ per unit)">
+                    <input type="text" id="reqLocation" placeholder="Delivery Location">
+                    <textarea id="reqDescription" rows="3" placeholder="Requirements (optional)"></textarea>
+                    <button onclick="createRequest()">Post Request</button>
+                </div>
+            </div>
+            
+            <div id="Transactions" class="tabcontent">
+                <div class="card">
+                    <h3>💰 Commission History</h3>
+                    <div id="transactionsList">Loading your earnings...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        
+        window.onload = () => {
+            loadListings();
+            loadRequests();
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            if (token && user) {
+                currentUser = JSON.parse(user);
+                showDashboard();
+            }
+        };
+        
+        function openTab(evt, tabName) {
+            var tabcontent = document.getElementsByClassName("tabcontent");
+            for (var i = 0; i < tabcontent.length; i++) tabcontent[i].style.display = "none";
+            var tablinks = document.getElementsByClassName("tablinks");
+            for (var i = 0; i < tablinks.length; i++) tablinks[i].className = tablinks[i].className.replace(" active", "");
+            document.getElementById(tabName).style.display = "block";
+            if (evt) evt.currentTarget.className += " active";
+            if (tabName === 'Transactions') loadTransactions();
+        }
+        
+        function showMessage(msg, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.textContent = msg;
+            msgDiv.className = 'message ' + type;
+            msgDiv.style.display = 'block';
+            setTimeout(() => { msgDiv.style.display = 'none'; }, 4000);
+        }
+        
+        function showPublic() {
+            document.getElementById('publicView').style.display = 'block';
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('registerView').style.display = 'none';
+            document.getElementById('dashboardView').style.display = 'none';
+            loadListings();
+            loadRequests();
+        }
+        
+        function showLogin() {
+            document.getElementById('publicView').style.display = 'none';
+            document.getElementById('loginView').style.display = 'block';
+            document.getElementById('registerView').style.display = 'none';
+            document.getElementById('dashboardView').style.display = 'none';
+        }
+        
+        function showRegister() {
+            document.getElementById('publicView').style.display = 'none';
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('registerView').style.display = 'block';
+            document.getElementById('dashboardView').style.display = 'none';
+        }
+        
+        function showDashboard() {
+            document.getElementById('publicView').style.display = 'none';
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('registerView').style.display = 'none';
+            document.getElementById('dashboardView').style.display = 'block';
+            document.getElementById('navButtons').innerHTML = `<span style="margin-right: 10px;">💰 Welcome, ${currentUser.name} (${currentUser.type})</span><button class="btn-logout" onclick="logout()">Logout</button>`;
+            loadDashboardStats();
+            if (currentUser.type === 'farmer') openTab(null, 'Sell');
+            else openTab(null, 'Buy');
+        }
+        
+        async function register() {
+            const data = {
+                name: document.getElementById('regName').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPassword').value,
+                phone: document.getElementById('regPhone').value,
+                user_type: document.getElementById('regType').value
+            };
+            if (!data.name || !data.email || !data.password) {
+                showMessage('Please fill all required fields', 'error');
+                return;
+            }
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            if (result.success) {
+                showMessage('Registration successful! Please login.', 'success');
+                showLogin();
+            } else {
+                showMessage(result.error || 'Registration failed', 'error');
+            }
+        }
+        
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const result = await res.json();
+            if (result.success) {
+                currentUser = result.user;
+                localStorage.setItem('token', result.token);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                showMessage('Login successful!', 'success');
+                showDashboard();
+            } else {
+                showMessage('Invalid credentials', 'error');
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            currentUser = null;
+            document.getElementById('navButtons').innerHTML = `<button class="btn-login" onclick="showLogin()">Login</button><button class="btn-register" onclick="showRegister()">Register</button>`;
+            showPublic();
+        }
+        
+        async function loadListings() {
+            const res = await fetch('/api/listings');
+            const listings = await res.json();
+            const container = document.getElementById('listingsList');
+            if (!listings || listings.length === 0) {
+                container.innerHTML = '<p>No active listings yet. Farmers, please list your waste!</p>';
+                return;
+            }
+            container.innerHTML = listings.map(l => `
+                <div class="listing">
+                    <strong>🌾 ${l.waste_type}</strong>
+                    <div>📦 ${l.quantity} ${l.unit} | <span class="price">₹${l.price}/${l.unit}</span></div>
+                    <div>📍 ${l.location || 'Location not specified'}</div>
+                    <div>👤 Seller: ${l.seller_name} 📞 ${l.seller_phone || 'N/A'}</div>
+                    ${currentUser && currentUser.type === 'buyer' ? `<button class="deal-btn" onclick="closeDeal(${l.id}, ${l.user_id}, ${l.price})">💰 Close Deal - Earn 10% Commission</button>` : ''}
+                </div>
+            `).join('');
+        }
+        
+        async function loadRequests() {
+            const res = await fetch('/api/buyer-requests');
+            const requests = await res.json();
+            const container = document.getElementById('requestsList');
+            if (!requests || requests.length === 0) {
+                container.innerHTML = '<p>No active requests yet. Industries, please post your requirements!</p>';
+                return;
+            }
+            container.innerHTML = requests.map(r => `
+                <div class="request">
+                    <strong>🛒 Wanted: ${r.waste_type}</strong>
+                    <div>📦 Need: ${r.quantity_needed} ${r.unit} | Budget: ₹${r.budget}/${r.unit}</div>
+                    <div>📍 ${r.location || 'Location not specified'}</div>
+                    <div>👤 Buyer: ${r.buyer_name} 📞 ${r.buyer_phone || 'N/A'}</div>
+                </div>
+            `).join('');
+        }
+        
+        async function closeDeal(listingId, sellerId, pricePerUnit) {
+            const quantity = prompt('Enter quantity (in ' + (document.querySelector('.listing')?.innerText.includes('kg') ? 'kg' : 'units') + '):');
+            if (!quantity) return;
+            
+            const totalPrice = quantity * pricePerUnit;
+            const commission = totalPrice * 0.10;
+            
+            if (confirm(`Deal Summary:
+Quantity: ${quantity}
+Total Price: ₹${totalPrice}
+Platform Commission (10%): ₹${commission}
+Your Earnings: ₹${commission}
+
+Confirm this deal?`)) {
+                const res = await fetch('/api/transactions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        listing_id: listingId,
+                        buyer_id: currentUser.id,
+                        seller_id: sellerId,
+                        quantity: quantity,
+                        total_price: totalPrice
+                    })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    showMessage(`✅ Deal closed! You earned ₹${result.commission} commission!`, 'success');
+                    loadListings();
+                    loadDashboardStats();
+                    loadTransactions();
+                } else {
+                    showMessage('Error closing deal: ' + (result.error || 'Unknown error'), 'error');
+                }
+            }
+        }
+        
+        async function createListing() {
+            if (!currentUser) return;
+            const data = {
+                user_id: currentUser.id,
+                waste_type: document.getElementById('wasteType').value,
+                quantity: document.getElementById('quantity').value,
+                unit: document.getElementById('unit').value,
+                price: document.getElementById('price').value,
+                location: document.getElementById('location').value,
+                description: document.getElementById('description').value
+            };
+            if (!data.waste_type || !data.quantity || !data.price) {
+                showMessage('Please fill waste type, quantity, and price', 'error');
+                return;
+            }
+            const res = await fetch('/api/listings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            if (result.success) {
+                showMessage('Waste listed successfully!', 'success');
+                document.getElementById('wasteType').value = '';
+                document.getElementById('quantity').value = '';
+                document.getElementById('unit').value = '';
+                document.getElementById('price').value = '';
+                document.getElementById('location').value = '';
+                document.getElementById('description').value = '';
+                loadListings();
+                loadDashboardStats();
+            } else {
+                showMessage(result.error || 'Failed to create listing', 'error');
+            }
+        }
+        
+        async function createRequest() {
+            if (!currentUser) return;
+            const data = {
+                user_id: currentUser.id,
+                waste_type: document.getElementById('reqWasteType').value,
+                quantity_needed: document.getElementById('reqQuantity').value,
+                unit: document.getElementById('reqUnit').value,
+                budget: document.getElementById('reqBudget').value,
+                location: document.getElementById('reqLocation').value,
+                description: document.getElementById('reqDescription').value
+            };
+            if (!data.waste_type || !data.quantity_needed) {
+                showMessage('Please fill waste type and quantity needed', 'error');
+                return;
+            }
+            const res = await fetch('/api/buyer-requests', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            if (result.success) {
+                showMessage('Request posted successfully!', 'success');
+                document.getElementById('reqWasteType').value = '';
+                document.getElementById('reqQuantity').value = '';
+                document.getElementById('reqUnit').value = '';
+                document.getElementById('reqBudget').value = '';
+                document.getElementById('reqLocation').value = '';
+                document.getElementById('reqDescription').value = '';
+                loadRequests();
+                loadDashboardStats();
+            } else {
+                showMessage(result.error || 'Failed to post request', 'error');
+            }
+        }
+        
+        async function loadDashboardStats() {
+            if (!currentUser) return;
+            const res = await fetch(`/api/dashboard/stats/${currentUser.id}`);
+            const stats = await res.json();
+            document.getElementById('statListings').textContent = stats.total_listings || 0;
+            document.getElementById('statRequests').textContent = stats.total_requests || 0;
+            document.getElementById('statTransactions').textContent = stats.total_transactions || 0;
+            document.getElementById('statCommission').textContent = `₹${stats.total_commission || 0}`;
+        }
+        
+        async function loadTransactions() {
+            if (!currentUser) return;
+            const res = await fetch(`/api/transactions/${currentUser.id}`);
+            const transactions = await res.json();
+            const container = document.getElementById('transactionsList');
+            if (!transactions || transactions.length === 0) {
+                container.innerHTML = '<p>No transactions yet. Close some deals to earn commission!</p>';
+                return;
+            }
+            container.innerHTML = transactions.map(t => `
+                <div class="transaction">
+                    <strong>🌾 ${t.waste_type}</strong> - ${t.quantity} ${t.unit}
+                    <div>Total Amount: ₹${t.total_price}</div>
+                    <div class="commission-amount">💰 Your Commission (10%): ₹${t.commission}</div>
+                    <small>Date: ${new Date(t.created_at).toLocaleString()}</small>
+                </div>
+            `).join('');
+            
+            const totalEarned = transactions.reduce((sum, t) => sum + t.commission, 0);
+            if (transactions.length > 0) {
+                container.innerHTML += `<div class="commission-info" style="margin-top: 20px;">
+                    <strong>📊 Total Commission Earned: ₹${totalEarned}</strong><br>
+                    Keep closing deals to increase your earnings!
+                </div>`;
+            }
+        }
+    </script>
+</body>
+</html>

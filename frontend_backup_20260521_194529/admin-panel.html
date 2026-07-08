@@ -1,0 +1,194 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - AgriWaste</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+        }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            height: 100vh;
+            position: fixed;
+            padding: 2rem;
+        }
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .stat-number { font-size: 2rem; font-weight: 700; color: #e94560; }
+        table {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { background: #e94560; }
+        .menu-item {
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        .menu-item:hover, .menu-item.active { background: #e94560; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2 style="margin-bottom: 2rem;"><i class="fas fa-crown"></i> Admin Panel</h2>
+        <div class="menu-item active" onclick="loadDashboard()"><i class="fas fa-chart-line"></i> Dashboard</div>
+        <div class="menu-item" onclick="loadUsers()"><i class="fas fa-users"></i> Users</div>
+        <div class="menu-item" onclick="loadTransactions()"><i class="fas fa-handshake"></i> Transactions</div>
+        <div class="menu-item" onclick="loadListings()"><i class="fas fa-box"></i> Listings</div>
+        <div class="menu-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+    </div>
+    
+    <div class="main-content">
+        <div id="content"></div>
+    </div>
+
+    <script>
+        let adminToken = localStorage.getItem('adminToken');
+        
+        if (!adminToken) {
+            showLogin();
+        } else {
+            loadDashboard();
+        }
+        
+        function showLogin() {
+            document.body.innerHTML = `
+                <div style="display:flex; justify-content:center; align-items:center; height:100vh;">
+                    <div style="background:rgba(255,255,255,0.1); padding:2rem; border-radius:20px; width:350px;">
+                        <h2>Admin Login</h2>
+                        <input type="email" id="email" placeholder="Email" style="width:100%; padding:10px; margin:10px 0; border-radius:10px; border:none;">
+                        <input type="password" id="password" placeholder="Password" style="width:100%; padding:10px; margin:10px 0; border-radius:10px; border:none;">
+                        <button onclick="adminLogin()" style="width:100%; padding:10px; background:#e94560; color:white; border:none; border-radius:10px;">Login</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        async function adminLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            
+            if (data.success && data.user.email === 'owner@agriwaste.com') {
+                localStorage.setItem('adminToken', data.token);
+                location.reload();
+            } else {
+                alert('Invalid admin credentials');
+            }
+        }
+        
+        async function loadDashboard() {
+            const res = await fetch('/api/admin/stats');
+            const stats = await res.json();
+            
+            document.getElementById('content').innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><i class="fas fa-users" style="font-size:2rem;"></i><div class="stat-number">${stats.total_users || 0}</div><div>Total Users</div></div>
+                    <div class="stat-card"><i class="fas fa-box" style="font-size:2rem;"></i><div class="stat-number">${stats.total_listings || 0}</div><div>Total Listings</div></div>
+                    <div class="stat-card"><i class="fas fa-handshake" style="font-size:2rem;"></i><div class="stat-number">${stats.total_deals || 0}</div><div>Total Deals</div></div>
+                    <div class="stat-card"><i class="fas fa-rupee-sign" style="font-size:2rem;"></i><div class="stat-number">₹${stats.total_commission || 0}</div><div>Commission Earned</div></div>
+                </div>
+                <div class="stat-card"><div class="stat-number">₹${stats.total_volume || 0}</div><div>Total Transaction Volume</div></div>
+            `;
+        }
+        
+        async function loadUsers() {
+            const res = await fetch('/api/admin/users');
+            const users = await res.json();
+            
+            document.getElementById('content').innerHTML = `
+                <h2>Users</h2>
+                <table>
+                    <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Type</th><th>Verified</th><th>Joined</th></tr>
+                    ${users.map(u => `
+                        <tr>
+                            <td>${u.id}</td><td>${u.name}</td><td>${u.email}</td><td>${u.phone || 'N/A'}</td>
+                            <td>${u.user_type}</td><td>${u.is_verified ? '✓' : '✗'}</td><td>${new Date(u.created_at).toLocaleDateString()}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+        }
+        
+        async function loadTransactions() {
+            const res = await fetch('/api/admin/transactions');
+            const transactions = await res.json();
+            
+            document.getElementById('content').innerHTML = `
+                <h2>All Transactions</h2>
+                <table>
+                    <tr><th>ID</th><th>Waste</th><th>Seller</th><th>Buyer</th><th>Amount</th><th>Commission</th><th>Date</th></tr>
+                    ${transactions.map(t => `
+                        <tr>
+                            <td>${t.id}</td><td>${t.waste_type}</td><td>${t.seller_name}</td><td>${t.buyer_name}</td>
+                            <td>₹${t.total_price}</td><td style="color:#ffd966;">₹${t.commission}</td><td>${new Date(t.created_at).toLocaleDateString()}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+        }
+        
+        async function loadListings() {
+            const res = await fetch('/api/listings');
+            const listings = await res.json();
+            
+            document.getElementById('content').innerHTML = `
+                <h2>Active Listings</h2>
+                <table>
+                    <tr><th>ID</th><th>Waste Type</th><th>Quantity</th><th>Price</th><th>Seller</th><th>Location</th></tr>
+                    ${listings.map(l => `
+                        <tr>
+                            <td>${l.id}</td><td>${l.waste_type}</td><td>${l.quantity} ${l.unit}</td>
+                            <td>₹${l.price}</td><td>${l.seller_name}</td><td>${l.location || 'N/A'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+        }
+        
+        function logout() {
+            localStorage.clear();
+            location.reload();
+        }
+        
+        window.loadDashboard = loadDashboard;
+        window.loadUsers = loadUsers;
+        window.loadTransactions = loadTransactions;
+        window.loadListings = loadListings;
+        window.logout = logout;
+    </script>
+</body>
+</html>

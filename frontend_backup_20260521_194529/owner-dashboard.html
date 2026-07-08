@@ -1,0 +1,285 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard - AgriWaste Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            padding: 1rem 2rem;
+            border-bottom: 3px solid #e94560;
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo i { font-size: 2rem; color: #e94560; }
+        .logo h1 { font-size: 1.5rem; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card i { font-size: 2rem; color: #e94560; margin-bottom: 1rem; }
+        .stat-value { font-size: 2.5rem; font-weight: 800; margin-top: 0.5rem; }
+        .stat-label { color: #a0a0a0; margin-top: 0.5rem; }
+        
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .card h3 { margin-bottom: 1rem; color: #e94560; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th { color: #e94560; }
+        
+        .commission-highlight { color: #e94560; font-weight: bold; font-size: 1.1rem; }
+        .btn-logout {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 20px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-crown"></i>
+                <h1>Owner Dashboard - AgriWaste</h1>
+            </div>
+            <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </nav>
+
+    <div class="container" id="dashboardContent">
+        <div class="stats-grid" id="statsGrid"></div>
+        
+        <div class="card">
+            <h3><i class="fas fa-chart-line"></i> Daily Earnings</h3>
+            <div id="dailyEarnings"></div>
+        </div>
+        
+        <div class="card">
+            <h3><i class="fas fa-list"></i> All Transactions</h3>
+            <div id="transactionsTable"></div>
+        </div>
+        
+        <div class="card">
+            <h3><i class="fas fa-trophy"></i> Top Sellers</h3>
+            <div id="topSellers"></div>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('ownerToken');
+        
+        if (!token) {
+            showLogin();
+        } else {
+            loadDashboard();
+        }
+        
+        function showLogin() {
+            document.body.innerHTML = `
+                <div class="login-container">
+                    <h2><i class="fas fa-crown"></i> Owner Login</h2>
+                    <input type="email" id="email" placeholder="Email" value="owner@agriwaste.com">
+                    <input type="password" id="password" placeholder="Password" value="owner123">
+                    <button onclick="login()">Login</button>
+                </div>
+            `;
+        }
+        
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            
+            if (data.success && data.user.type === 'owner') {
+                localStorage.setItem('ownerToken', data.token);
+                localStorage.setItem('ownerUser', JSON.stringify(data.user));
+                location.reload();
+            } else {
+                alert('Invalid owner credentials');
+            }
+        }
+        
+        async function logout() {
+            localStorage.clear();
+            location.reload();
+        }
+        
+        async function loadDashboard() {
+            // Load total earnings
+            const earningsRes = await fetch('/api/owner/total-earnings');
+            const earnings = await earningsRes.json();
+            
+            // Load daily earnings
+            const dailyRes = await fetch('/api/owner/earnings-by-date');
+            const dailyEarnings = await dailyRes.json();
+            
+            // Load all transactions
+            const transactionsRes = await fetch('/api/owner/all-transactions');
+            const transactions = await transactionsRes.json();
+            
+            // Load top sellers
+            const sellersRes = await fetch('/api/owner/top-sellers');
+            const topSellers = await sellersRes.json();
+            
+            // Update stats grid
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card">
+                    <i class="fas fa-rupee-sign"></i>
+                    <div class="stat-value">₹${earnings.total_earnings?.toLocaleString() || 0}</div>
+                    <div class="stat-label">Total Commission Earned</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-handshake"></i>
+                    <div class="stat-value">${earnings.total_deals || 0}</div>
+                    <div class="stat-label">Total Deals Completed</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-chart-line"></i>
+                    <div class="stat-value">₹${earnings.total_volume?.toLocaleString() || 0}</div>
+                    <div class="stat-label">Total Transaction Volume</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-percent"></i>
+                    <div class="stat-value">10%</div>
+                    <div class="stat-label">Commission Rate</div>
+                </div>
+            `;
+            
+            // Daily earnings table
+            document.getElementById('dailyEarnings').innerHTML = `
+                <table>
+                    <tr><th>Date</th><th>Deals</th><th>Volume</th><th>Commission Earned</th></tr>
+                    ${dailyEarnings.map(d => `
+                        <tr>
+                            <td>${d.date}</td>
+                            <td>${d.deals}</td>
+                            <td>₹${d.volume?.toLocaleString() || 0}</td>
+                            <td class="commission-highlight">₹${d.earnings?.toLocaleString() || 0}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+            
+            // Transactions table
+            document.getElementById('transactionsTable').innerHTML = `
+                <table>
+                    <tr><th>Date</th><th>Waste Type</th><th>Seller</th><th>Buyer</th><th>Quantity</th><th>Total Amount</th><th>Commission (10%)</th></tr>
+                    ${transactions.map(t => `
+                        <tr>
+                            <td>${new Date(t.created_at).toLocaleDateString()}</td>
+                            <td>${t.waste_type}</td>
+                            <td>${t.seller_name}</td>
+                            <td>${t.buyer_name}</td>
+                            <td>${t.quantity} ${t.unit}</td>
+                            <td>₹${t.total_price?.toLocaleString()}</td>
+                            <td class="commission-highlight">₹${t.commission?.toLocaleString()}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                ${transactions.length === 0 ? '<p style="text-align:center;">No transactions yet. Start closing deals!</p>' : ''}
+            `;
+            
+            // Top sellers
+            document.getElementById('topSellers').innerHTML = `
+                <table>
+                    <tr><th>Seller Name</th><th>Phone</th><th>Deals Completed</th><th>Total Sales</th></tr>
+                    ${topSellers.map(s => `
+                        <tr>
+                            <td>${s.name}</td>
+                            <td>${s.phone || 'N/A'}</td>
+                            <td>${s.deals_count}</td>
+                            <td>₹${s.total_sales?.toLocaleString()}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+            
+            // Auto-refresh every 10 seconds
+            setTimeout(() => loadDashboard(), 10000);
+        }
+    </script>
+</body>
+</html>

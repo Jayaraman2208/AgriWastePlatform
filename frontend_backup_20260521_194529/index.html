@@ -1,0 +1,1203 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriWaste | Sustainable Farming Marketplace</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #fef8e8 0%, #f5f0e1 100%);
+            color: #2c3e2f;
+            overflow-x: hidden;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 10px;
+            height: 10px;
+            background: #4a7c59;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s;
+        }
+
+        .cursor-follower {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #8B9D6B;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.1s;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234a7c59" opacity="0.05"><path d="M12,2C9,7,4,9,4,14c0,4,4,6,8,6s8-2,8-6C20,9,15,7,12,2z"/></svg>') no-repeat center;
+            background-size: contain;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.1; }
+            90% { opacity: 0.1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(45, 90, 63, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #ffd966, #ffcd38);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(45, 90, 63, 0.95), rgba(74, 124, 89, 0.95)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600');
+            background-size: cover;
+            background-position: center;
+            border-radius: 0 0 50px 50px;
+            padding: 4rem 2rem;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "🌾🌿🍃";
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 80px;
+            opacity: 0.1;
+            animation: sway 3s infinite ease-in-out;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+            animation: fadeInUp 1s ease 0.2s backwards;
+        }
+
+        .commission-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffd966, #ffcd38);
+            padding: 12px 30px;
+            border-radius: 50px;
+            color: #2d5a3f;
+            font-weight: 700;
+            margin-top: 2rem;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .commission-badge:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(74, 124, 89, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            color: #4a7c59;
+            margin-bottom: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2d5a3f;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 12px 30px;
+            background: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #2d5a3f;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn i {
+            margin-right: 8px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #2d5a3f, #4a7c59);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #e8f0e3;
+            transform: translateY(-2px);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ffd966, #ffcd38);
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #2d5a3f;
+            z-index: 2;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #4a7c59, #2d5a3f);
+            padding: 1.2rem;
+            color: white;
+            position: relative;
+        }
+
+        .card-header h3 {
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2d5a3f;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 12px 0;
+            color: #495057;
+        }
+
+        .detail-row i {
+            width: 25px;
+            color: #4a7c59;
+        }
+
+        /* Contact Buttons */
+        .contact-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .contact-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn-call {
+            background: linear-gradient(135deg, #27ae60, #219a52);
+            color: white;
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25D366, #20bd5a);
+            color: white;
+        }
+
+        .btn-sms {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-copy {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .deal-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ffd966, #ffcd38);
+            color: #2d5a3f;
+            border: none;
+            padding: 12px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+
+        .deal-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(255,217,102,0.4);
+        }
+
+        /* Forms */
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            margin: 0 auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2d5a3f;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4a7c59;
+            box-shadow: 0 0 0 3px rgba(74,124,89,0.1);
+        }
+
+        /* Rating Stars */
+        .rating-stars {
+            color: #ffc107;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .rating-stars i {
+            transition: transform 0.2s;
+        }
+
+        .rating-stars i:hover {
+            transform: scale(1.2);
+        }
+
+        /* Toast Message */
+        .toast-message {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            animation: slideInRight 0.3s ease;
+            display: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-success { background: linear-gradient(135deg, #27ae60, #219a52); }
+        .toast-error { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .toast-info { background: linear-gradient(135deg, #3498db, #2980b9); }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #2d5a3f, #1e3a2f);
+            color: white;
+            padding: 3rem 2rem 1rem;
+            margin-top: 4rem;
+            border-radius: 30px 30px 0 0;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            color: #ffd966;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Loading Animation */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #e9ecef;
+            border-top-color: #4a7c59;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .contact-buttons { flex-direction: column; }
+            .navbar { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor"></div>
+<div class="cursor-follower"></div>
+
+<!-- Animated Background -->
+<div class="bg-animation" id="bgAnimation"></div>
+
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">
+            <i class="fas fa-leaf logo-icon"></i>
+            <h1>Agri<span style="color:#ffd966;">Waste</span></h1>
+        </div>
+        <div id="navButtons"></div>
+    </div>
+</nav>
+
+<div class="container" style="max-width: 1400px; margin: 0 auto; padding: 2rem;" id="app"></div>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4><i class="fas fa-leaf"></i> AgriWaste</h4>
+            <p>Connecting farmers with industries for sustainable waste management.</p>
+        </div>
+        <div class="footer-section">
+            <h4><i class="fas fa-info-circle"></i> About</h4>
+            <p>Platform earns 10% commission on every successful transaction.</p>
+        </div>
+        <div class="footer-section">
+            <h4><i class="fas fa-envelope"></i> Contact</h4>
+            <p>Email: support@agriwaste.com<br>Phone: +91 1234567890</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2024 AgriWaste Platform. Growing together, sustainably.</p>
+    </div>
+</footer>
+
+<div id="toastMessage" class="toast-message"></div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({ duration: 1000, once: true });
+    
+    // Custom cursor
+    const cursor = document.querySelector('.cursor');
+    const follower = document.querySelector('.cursor-follower');
+    
+    document.addEventListener('mousemove', (e) => {
+        cursor.style.transform = `translate(${e.clientX - 5}px, ${e.clientY - 5}px)`;
+        follower.style.transform = `translate(${e.clientX - 15}px, ${e.clientY - 15}px)`;
+    });
+    
+    // Animated leaves
+    for (let i = 0; i < 20; i++) {
+        const leaf = document.createElement('div');
+        leaf.className = 'leaf';
+        leaf.style.left = Math.random() * 100 + '%';
+        leaf.style.animationDuration = 15 + Math.random() * 20 + 's';
+        leaf.style.animationDelay = Math.random() * 20 + 's';
+        leaf.style.width = 50 + Math.random() * 100 + 'px';
+        leaf.style.height = leaf.style.width;
+        document.getElementById('bgAnimation').appendChild(leaf);
+    }
+    
+    let currentUser = null;
+    
+    function showToast(msg, type) {
+        const toast = document.getElementById('toastMessage');
+        toast.textContent = msg;
+        toast.className = `toast-message toast-${type}`;
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 4000);
+    }
+    
+    // API Functions
+    async function loadListings() {
+        const res = await fetch('/api/listings');
+        const listings = await res.json();
+        const container = document.getElementById('listingsContainer');
+        if (container) {
+            if (!listings || listings.length === 0) {
+                container.innerHTML = '<div class="loading"><div class="loading-spinner"></div><p>No listings yet. Be the first to list!</p></div>';
+                return;
+            }
+            container.innerHTML = listings.map(l => `
+                <div class="card" data-aos="fade-up">
+                    <div class="card-badge"><i class="fas fa-seedling"></i> Available</div>
+                    <div class="card-header">
+                        <h3><i class="fas fa-tractor"></i> ${l.waste_type}</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="price">₹${l.price}<small>/${l.unit}</small></div>
+                        <div class="detail-row"><i class="fas fa-balance-scale"></i> ${l.quantity} ${l.unit}</div>
+                        <div class="detail-row"><i class="fas fa-map-marker-alt"></i> ${l.location || 'Location not specified'}</div>
+                        <div class="detail-row"><i class="fas fa-user"></i> ${l.seller_name}</div>
+                        <div class="contact-buttons">
+                            ${l.seller_phone ? `
+                                <button class="contact-btn btn-call" onclick="window.location.href='tel:${l.seller_phone}'"><i class="fas fa-phone"></i> Call</button>
+                                <button class="contact-btn btn-whatsapp" onclick="window.open('https://wa.me/${l.seller_phone}?text=${encodeURIComponent('Hello! I\'m interested in your ' + l.waste_type)}', '_blank')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                                <button class="contact-btn btn-sms" onclick="window.location.href='sms:${l.seller_phone}?body=Hello, I\\'m interested in your ${l.waste_type}'"><i class="fas fa-envelope"></i> SMS</button>
+                                <button class="contact-btn btn-copy" onclick="navigator.clipboard.writeText('${l.seller_phone}'); showToast('Phone number copied!', 'success')"><i class="fas fa-copy"></i> Copy</button>
+                            ` : '<div>No contact info</div>'}
+                        </div>
+                        ${currentUser && currentUser.type === 'buyer' ? `<button class="deal-btn" onclick="closeDeal(${l.id}, ${l.user_id}, ${l.price})"><i class="fas fa-handshake"></i> Close Deal - Earn 10% Commission</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+    
+    async function loadRequests() {
+        const res = await fetch('/api/buyer-requests');
+        const requests = await res.json();
+        const container = document.getElementById('requestsContainer');
+        if (container) {
+            if (!requests || requests.length === 0) {
+                container.innerHTML = '<div class="loading"><div class="loading-spinner"></div><p>No requests yet. Post your requirement!</p></div>';
+                return;
+            }
+            container.innerHTML = requests.map(r => `
+                <div class="card" data-aos="fade-up">
+                    <div class="card-badge"><i class="fas fa-industry"></i> Wanted</div>
+                    <div class="card-header">
+                        <h3><i class="fas fa-shopping-cart"></i> ${r.waste_type}</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="detail-row"><i class="fas fa-weight-hanging"></i> Need: ${r.quantity_needed} ${r.unit}</div>
+                        <div class="detail-row"><i class="fas fa-rupee-sign"></i> Budget: ₹${r.budget}/${r.unit}</div>
+                        <div class="detail-row"><i class="fas fa-map-marker-alt"></i> ${r.location || 'Location not specified'}</div>
+                        <div class="detail-row"><i class="fas fa-user"></i> ${r.buyer_name}</div>
+                        <div class="contact-buttons">
+                            ${r.buyer_phone ? `
+                                <button class="contact-btn btn-call" onclick="window.location.href='tel:${r.buyer_phone}'"><i class="fas fa-phone"></i> Call</button>
+                                <button class="contact-btn btn-whatsapp" onclick="window.open('https://wa.me/${r.buyer_phone}?text=${encodeURIComponent('Hello! I saw your request for ' + r.waste_type)}', '_blank')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                                <button class="contact-btn btn-sms" onclick="window.location.href='sms:${r.buyer_phone}?body=Hello, I saw your request for ${r.waste_type}'"><i class="fas fa-envelope"></i> SMS</button>
+                                <button class="contact-btn btn-copy" onclick="navigator.clipboard.writeText('${r.buyer_phone}'); showToast('Phone number copied!', 'success')"><i class="fas fa-copy"></i> Copy</button>
+                            ` : '<div>No contact info</div>'}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+    
+    // Main render functions
+    window.onload = () => {
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        if (token && user) {
+            currentUser = JSON.parse(user);
+            showDashboard();
+        } else {
+            showPublic();
+        }
+    };
+    
+    function showPublic() {
+        document.getElementById('app').innerHTML = `
+            <div class="hero" data-aos="fade-down">
+                <div class="hero-content">
+                    <h1><i class="fas fa-seedling"></i> Turn Waste into Wealth</h1>
+                    <p>Connect directly with farmers and industries. Reduce waste burning, earn money, and contribute to a sustainable future.</p>
+                    <div class="commission-badge" onclick="showRegister()">
+                        <i class="fas fa-rupee-sign"></i> Earn 10% Commission on Every Deal
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up">
+                    <div class="stat-icon"><i class="fas fa-tractor"></i></div>
+                    <div class="stat-number">500+</div>
+                    <div>Farmers Registered</div>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-icon"><i class="fas fa-industry"></i></div>
+                    <div class="stat-number">200+</div>
+                    <div>Industries Connected</div>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-icon"><i class="fas fa-leaf"></i></div>
+                    <div class="stat-number">10,000+</div>
+                    <div>Tons Waste Recycled</div>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                    <div class="stat-number">10%</div>
+                    <div>Commission Rate</div>
+                </div>
+            </div>
+            
+            <div class="cards-grid">
+                <div class="card" id="listingsContainer" data-aos="fade-right">
+                    <div class="card-header"><h3><i class="fas fa-box"></i> Available Waste</h3></div>
+                    <div class="card-body"><div class="loading"><div class="loading-spinner"></div><p>Loading listings...</p></div></div>
+                </div>
+                <div class="card" id="requestsContainer" data-aos="fade-left">
+                    <div class="card-header"><h3><i class="fas fa-clipboard-list"></i> Buyer Requests</h3></div>
+                    <div class="card-body"><div class="loading"><div class="loading-spinner"></div><p>Loading requests...</p></div></div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 3rem;">
+                <button class="tab-btn" onclick="showLogin()" style="margin: 0 10px;"><i class="fas fa-sign-in-alt"></i> Login</button>
+                <button class="tab-btn" onclick="showRegister()" style="margin: 0 10px;"><i class="fas fa-user-plus"></i> Register</button>
+            </div>
+        `;
+        loadListings();
+        loadRequests();
+    }
+    
+    function showLogin() {
+        document.getElementById('app').innerHTML = `
+            <div class="form-card" data-aos="zoom-in">
+                <h2 style="text-align: center; margin-bottom: 1.5rem;"><i class="fas fa-leaf"></i> Welcome Back</h2>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password">
+                </div>
+                <button class="deal-btn" onclick="login()"><i class="fas fa-sign-in-alt"></i> Login</button>
+                <button class="contact-btn btn-copy" onclick="showPublic()" style="margin-top: 1rem; width: 100%;"><i class="fas fa-arrow-left"></i> Back to Home</button>
+            </div>
+        `;
+    }
+    
+    function showRegister() {
+        document.getElementById('app').innerHTML = `
+            <div class="form-card" data-aos="zoom-in">
+                <h2 style="text-align: center; margin-bottom: 1.5rem;"><i class="fas fa-user-plus"></i> Create Account</h2>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" class="form-control" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="regEmail" class="form-control" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" class="form-control" placeholder="Min 6 characters">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="regPhone" class="form-control" placeholder="Your phone number">
+                </div>
+                <div class="form-group">
+                    <label>Account Type</label>
+                    <select id="regType" class="form-control">
+                        <option value="farmer">🌾 Farmer - I want to sell waste</option>
+                        <option value="buyer">🏭 Industry/Buyer - I need waste materials</option>
+                    </select>
+                </div>
+                <button class="deal-btn" onclick="register()"><i class="fas fa-check-circle"></i> Register</button>
+                <button class="contact-btn btn-copy" onclick="showPublic()" style="margin-top: 1rem; width: 100%;"><i class="fas fa-arrow-left"></i> Back to Home</button>
+            </div>
+        `;
+    }
+    
+    async function register() {
+        const data = {
+            name: document.getElementById('regName').value,
+            email: document.getElementById('regEmail').value,
+            password: document.getElementById('regPassword').value,
+            phone: document.getElementById('regPhone').value,
+            user_type: document.getElementById('regType').value
+        };
+        if (!data.name || !data.email || !data.password) {
+            showToast('Please fill all required fields', 'error');
+            return;
+        }
+        const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (result.success) {
+            showToast('Registration successful! Please login.', 'success');
+            showLogin();
+        } else {
+            showToast(result.error || 'Registration failed', 'error');
+        }
+    }
+    
+    async function login() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const result = await res.json();
+        if (result.success) {
+            currentUser = result.user;
+            localStorage.setItem('token', result.token);
+            localStorage.setItem('user', JSON.stringify(currentUser));
+            showToast(`Welcome back, ${currentUser.name}! 🌾`, 'success');
+            showDashboard();
+        } else {
+            showToast('Invalid credentials', 'error');
+        }
+    }
+    
+    function showDashboard() {
+        document.getElementById('app').innerHTML = `
+            <div class="hero" data-aos="fade-down" style="padding: 2rem;">
+                <div class="hero-content">
+                    <h1><i class="fas fa-leaf"></i> Welcome, ${currentUser.name}!</h1>
+                    <p>You are logged in as a <strong>${currentUser.type}</strong>. Start trading agricultural waste today!</p>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up">
+                    <div class="stat-icon"><i class="fas fa-box"></i></div>
+                    <div class="stat-number" id="statListings">0</div>
+                    <div>My Listings</div>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+                    <div class="stat-number" id="statRequests">0</div>
+                    <div>My Requests</div>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-icon"><i class="fas fa-handshake"></i></div>
+                    <div class="stat-number" id="statTransactions">0</div>
+                    <div>Total Deals</div>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="300" style="background: linear-gradient(135deg, #ffd96620, #ffcd3820);">
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                    <div class="stat-number" id="statCommission">₹0</div>
+                    <div>Commission Earned</div>
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab('marketplace')"><i class="fas fa-store"></i> Marketplace</button>
+                ${currentUser.type === 'farmer' ? '<button class="tab-btn" onclick="openTab(\'sell\')"><i class="fas fa-plus-circle"></i> Sell Waste</button>' : ''}
+                ${currentUser.type === 'buyer' ? '<button class="tab-btn" onclick="openTab(\'buy\')"><i class="fas fa-search"></i> Request Waste</button>' : ''}
+                <button class="tab-btn" onclick="openTab(\'transactions\')"><i class="fas fa-history"></i> My Deals</button>
+            </div>
+            
+            <div id="marketplaceTab" class="tab-content" style="display: block;">
+                <div class="cards-grid">
+                    <div class="card" id="listingsContainer"></div>
+                    <div class="card" id="requestsContainer"></div>
+                </div>
+            </div>
+            
+            <div id="sellTab" class="tab-content" style="display: none;">
+                <div class="form-card" style="max-width: 100%;">
+                    <h3><i class="fas fa-tractor"></i> List Your Agri-Waste</h3>
+                    <div class="form-group"><label>Waste Type</label><input type="text" id="wasteType" class="form-control" placeholder="e.g., Rice Husk, Coconut Shells"></div>
+                    <div class="form-group"><label>Quantity</label><input type="number" id="quantity" class="form-control" placeholder="Enter quantity"></div>
+                    <div class="form-group"><label>Unit</label><input type="text" id="unit" class="form-control" placeholder="kg, tons, pieces"></div>
+                    <div class="form-group"><label>Price per Unit (₹)</label><input type="number" id="price" class="form-control" placeholder="Price in Rupees"></div>
+                    <div class="form-group"><label>Location</label><input type="text" id="location" class="form-control" placeholder="City/District"></div>
+                    <div class="form-group"><label>Description</label><textarea id="description" rows="3" class="form-control" placeholder="Additional details"></textarea></div>
+                    <button class="deal-btn" onclick="createListing()"><i class="fas fa-cloud-upload-alt"></i> List for Sale</button>
+                </div>
+            </div>
+            
+            <div id="buyTab" class="tab-content" style="display: none;">
+                <div class="form-card" style="max-width: 100%;">
+                    <h3><i class="fas fa-industry"></i> Post Your Requirement</h3>
+                    <div class="form-group"><label>Waste Type Needed</label><input type="text" id="reqWasteType" class="form-control" placeholder="What waste do you need?"></div>
+                    <div class="form-group"><label>Quantity Needed</label><input type="number" id="reqQuantity" class="form-control" placeholder="Enter quantity"></div>
+                    <div class="form-group"><label>Unit</label><input type="text" id="reqUnit" class="form-control" placeholder="kg, tons, pieces"></div>
+                    <div class="form-group"><label>Budget (₹ per unit)</label><input type="number" id="reqBudget" class="form-control" placeholder="Maximum price per unit"></div>
+                    <div class="form-group"><label>Delivery Location</label><input type="text" id="reqLocation" class="form-control" placeholder="Where do you need delivery?"></div>
+                    <div class="form-group"><label>Requirements</label><textarea id="reqDescription" rows="3" class="form-control" placeholder="Quality specifications, delivery timeline"></textarea></div>
+                    <button class="deal-btn" onclick="createRequest()"><i class="fas fa-paper-plane"></i> Post Requirement</button>
+                </div>
+            </div>
+            
+            <div id="transactionsTab" class="tab-content" style="display: none;">
+                <div id="transactionsList"></div>
+            </div>
+        `;
+        
+        loadDashboardStats();
+        loadListings();
+        loadRequests();
+        loadTransactions();
+    }
+    
+    function openTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+        document.getElementById(tabName + 'Tab').style.display = 'block';
+        
+        if (tabName === 'marketplace') {
+            loadListings();
+            loadRequests();
+        } else if (tabName === 'transactions') {
+            loadTransactions();
+        }
+    }
+    
+    async function loadDashboardStats() {
+        if (!currentUser) return;
+        const res = await fetch(`/api/dashboard/stats/${currentUser.id}`);
+        const stats = await res.json();
+        document.getElementById('statListings').textContent = stats.total_listings || 0;
+        document.getElementById('statRequests').textContent = stats.total_requests || 0;
+        document.getElementById('statTransactions').textContent = stats.total_transactions || 0;
+        document.getElementById('statCommission').textContent = `₹${stats.total_commission || 0}`;
+    }
+    
+    async function createListing() {
+        if (!currentUser) return;
+        const data = {
+            user_id: currentUser.id,
+            waste_type: document.getElementById('wasteType').value,
+            quantity: document.getElementById('quantity').value,
+            unit: document.getElementById('unit').value,
+            price: document.getElementById('price').value,
+            location: document.getElementById('location').value,
+            description: document.getElementById('description').value
+        };
+        if (!data.waste_type || !data.quantity || !data.price) {
+            showToast('Please fill waste type, quantity, and price', 'error');
+            return;
+        }
+        const res = await fetch('/api/listings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (result.success) {
+            showToast('Waste listed successfully! 🌾', 'success');
+            document.getElementById('wasteType').value = '';
+            document.getElementById('quantity').value = '';
+            document.getElementById('unit').value = '';
+            document.getElementById('price').value = '';
+            document.getElementById('location').value = '';
+            document.getElementById('description').value = '';
+            loadListings();
+            loadDashboardStats();
+        } else {
+            showToast(result.error || 'Failed to create listing', 'error');
+        }
+    }
+    
+    async function createRequest() {
+        if (!currentUser) return;
+        const data = {
+            user_id: currentUser.id,
+            waste_type: document.getElementById('reqWasteType').value,
+            quantity_needed: document.getElementById('reqQuantity').value,
+            unit: document.getElementById('reqUnit').value,
+            budget: document.getElementById('reqBudget').value,
+            location: document.getElementById('reqLocation').value,
+            description: document.getElementById('reqDescription').value
+        };
+        if (!data.waste_type || !data.quantity_needed) {
+            showToast('Please fill waste type and quantity needed', 'error');
+            return;
+        }
+        const res = await fetch('/api/buyer-requests', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (result.success) {
+            showToast('Request posted successfully! 📢', 'success');
+            document.getElementById('reqWasteType').value = '';
+            document.getElementById('reqQuantity').value = '';
+            document.getElementById('reqUnit').value = '';
+            document.getElementById('reqBudget').value = '';
+            document.getElementById('reqLocation').value = '';
+            document.getElementById('reqDescription').value = '';
+            loadRequests();
+            loadDashboardStats();
+        } else {
+            showToast(result.error || 'Failed to post request', 'error');
+        }
+    }
+    
+    async function closeDeal(listingId, sellerId, pricePerUnit) {
+        const quantity = prompt('Enter quantity:');
+        if (!quantity) return;
+        const totalPrice = quantity * pricePerUnit;
+        const commission = totalPrice * 0.10;
+        if (confirm(`📊 Deal Summary:\nQuantity: ${quantity}\nTotal Price: ₹${totalPrice}\nYour Commission (10%): ₹${commission}\n\nConfirm this deal?`)) {
+            const res = await fetch('/api/transactions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    listing_id: listingId,
+                    buyer_id: currentUser.id,
+                    seller_id: sellerId,
+                    quantity: quantity,
+                    total_price: totalPrice
+                })
+            });
+            const result = await res.json();
+            if (result.success) {
+                showToast(`✅ Deal closed! You earned ₹${result.commission} commission!`, 'success');
+                loadListings();
+                loadDashboardStats();
+                loadTransactions();
+                
+                const rating = prompt('Rate this seller (1-5 stars):', '5');
+                if (rating) {
+                    await fetch('/api/ratings', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            transaction_id: result.transactionId,
+                            reviewer_id: currentUser.id,
+                            reviewee_id: sellerId,
+                            rating: parseInt(rating),
+                            review: ''
+                        })
+                    });
+                    showToast('Thank you for rating! ⭐', 'success');
+                }
+            } else {
+                showToast('Error closing deal', 'error');
+            }
+        }
+    }
+    
+    async function loadTransactions() {
+        if (!currentUser) return;
+        const res = await fetch(`/api/transactions/${currentUser.id}`);
+        const transactions = await res.json();
+        const container = document.getElementById('transactionsList');
+        if (!transactions || transactions.length === 0) {
+            container.innerHTML = '<div class="loading"><div class="loading-spinner"></div><p>No transactions yet. Start closing deals!</p></div>';
+            return;
+        }
+        const totalEarned = transactions.reduce((sum, t) => sum + t.commission, 0);
+        container.innerHTML = `
+            <div class="stats-grid" style="margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-handshake"></i></div>
+                    <div class="stat-number">${transactions.length}</div>
+                    <div>Total Deals</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #ffd96620, #ffcd3820);">
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                    <div class="stat-number">₹${totalEarned}</div>
+                    <div>Total Commission Earned</div>
+                </div>
+            </div>
+            <div class="cards-grid">
+                ${transactions.map(t => `
+                    <div class="card">
+                        <div class="card-header"><h3>${t.waste_type}</h3></div>
+                        <div class="card-body">
+                            <div class="detail-row"><i class="fas fa-balance-scale"></i> ${t.quantity} ${t.unit}</div>
+                            <div class="detail-row"><i class="fas fa-rupee-sign"></i> Total: ₹${t.total_price}</div>
+                            <div class="price" style="font-size: 1.5rem;">Commission: ₹${t.commission}</div>
+                            <div class="detail-row"><i class="fas fa-calendar"></i> ${new Date(t.created_at).toLocaleString()}</div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+    
+    function logout() {
+        localStorage.clear();
+        currentUser = null;
+        showToast('Logged out successfully', 'info');
+        showPublic();
+    }
+    
+    // Make functions global
+    window.showLogin = showLogin;
+    window.showRegister = showRegister;
+    window.login = login;
+    window.register = register;
+    window.logout = logout;
+    window.openTab = openTab;
+    window.createListing = createListing;
+    window.createRequest = createRequest;
+    window.closeDeal = closeDeal;
+    window.loadListings = loadListings;
+    window.loadRequests = loadRequests;
+    window.loadTransactions = loadTransactions;
+    window.showDashboard = showDashboard;
+    
+    // Update nav buttons
+    function updateNavButtons() {
+        const navDiv = document.getElementById('navButtons');
+        if (currentUser) {
+            navDiv.innerHTML = `
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <span style="color: white;"><i class="fas fa-user-circle"></i> ${currentUser.name}</span>
+                    <span style="background: #ffd966; color: #2d5a3f; padding: 5px 15px; border-radius: 20px; font-weight: 600;">${currentUser.type}</span>
+                    <button class="contact-btn btn-copy" onclick="logout()" style="padding: 8px 20px;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            `;
+        } else {
+            navDiv.innerHTML = `
+                <div style="display: flex; gap: 10px;">
+                    <button class="contact-btn btn-call" onclick="showLogin()" style="padding: 8px 20px;"><i class="fas fa-sign-in-alt"></i> Login</button>
+                    <button class="contact-btn btn-whatsapp" onclick="showRegister()" style="padding: 8px 20px;"><i class="fas fa-user-plus"></i> Register</button>
+                </div>
+            `;
+        }
+    }
+    
+    // Override updateNavButtons on user change
+    const originalShowDashboard = showDashboard;
+    window.showDashboard = function() {
+        originalShowDashboard();
+        updateNavButtons();
+    };
+    
+    const originalShowPublic = showPublic;
+    window.showPublic = function() {
+        originalShowPublic();
+        updateNavButtons();
+    };
+    
+    updateNavButtons();
+</script>
+</body>
+</html>
